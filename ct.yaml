@@ -1,0 +1,5 @@
+# See https://github.com/helm/chart-testing#configuration
+remote: origin
+git-base-url: https://github.com
+chart-dirs:
+- charts

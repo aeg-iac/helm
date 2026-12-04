@@ -1,0 +1,7 @@
+projectId: my-gcp-project
+
+namespace:
+  create: true
+
+istio:
+  enabled: false

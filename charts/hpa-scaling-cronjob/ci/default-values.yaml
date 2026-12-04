@@ -1,0 +1,2 @@
+# Minimal values: hpaName is required, everything else defaults.
+hpaName: ci-test-hpa

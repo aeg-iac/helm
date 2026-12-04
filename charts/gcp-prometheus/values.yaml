@@ -1,0 +1,56 @@
+# original references
+# https://docs.cloud.google.com/stackdriver/docs/managed-prometheus/query-api-ui
+
+namespace:
+  create: true
+  labels: {}
+  # e.g.
+  # istio.io/rev: "asm-managed-stable"
+
+projectId: ""
+
+serviceAccountName: default
+
+image:
+  repository: gke.gcr.io/prometheus-engine/frontend
+  tag: v0.19.0-gke.2
+  digest: sha256:4f1d06a70054d4c6ecdd141b5f12e9dd3d107b9fb66bfeb18e734a47b738a0e9
+  pullPolicy: IfNotPresent
+
+replicas: 2
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 192Mi
+
+istio:
+  enabled: true
+  initialDelaySeconds: 1
+  runAppAsSidecar: false
+  enableDNSProxy: false
+
+podLabels: {}
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 1
+
+affinity: {}
+
+tolerations: []
+
+nodeSelector: {}
+
+topologySpreadConstraints: []

@@ -1,0 +1,15 @@
+projectId: my-gcp-project
+
+namespace:
+  create: false
+
+replicas: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+istio:
+  enabled: false

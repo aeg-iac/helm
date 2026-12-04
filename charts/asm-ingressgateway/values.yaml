@@ -1,0 +1,68 @@
+
+# Requiered
+clusterName: null
+
+# Optional
+xffNumTrustedHops: 2
+serverName: "undefined"
+
+nodeSelector: {}
+affinity: {}
+tolerations: []
+terminationGracePeriodSeconds: 15
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 1024Mi
+  requests:
+    cpu: 500m
+    memory: 256Mi
+
+hpa:
+  minReplicas: 3
+  maxReplicas: 6
+  averageUtilization:
+    cpu: 60
+  scaleUpPeriodSeconds: 15
+  scaleUpStabilizationWindowSeconds: 0
+  scaleDownPeriodSeconds: 30
+  scaleDownStabilizationWindowSeconds: 180
+
+env: {}
+
+healthcheckHostname: null
+extraIngressACL: []
+
+clusterName: null
+
+zonal:
+  enabled: false
+  affinity: {}
+#     asia-northeast1-a:
+#       nodeAffinity:
+#         requiredDuringSchedulingIgnoredDuringExecution:
+#           nodeSelectorTerms:
+#             - matchExpressions:
+#                 - key: topology.kubernetes.io/zone
+#                   operator: In
+#                   values:
+#                     - asia-northeast1-a
+#     asia-northeast1-b:
+#       nodeAffinity:
+#         requiredDuringSchedulingIgnoredDuringExecution:
+#           nodeSelectorTerms:
+#             - matchExpressions:
+#                 - key: topology.kubernetes.io/zone
+#                   operator: In
+#                   values:
+#                     - asia-northeast1-a
+#     asia-northeast1-c:
+#       nodeAffinity:
+#         requiredDuringSchedulingIgnoredDuringExecution:
+#           nodeSelectorTerms:
+#             - matchExpressions:
+#                 - key: topology.kubernetes.io/zone
+#                   operator: In
+#                   values:
+#                     - asia-northeast1-a

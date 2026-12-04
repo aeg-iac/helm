@@ -1,0 +1,10 @@
+apiVersion: v2
+name: asm-ingressgateway
+description: ASM Ingress Gateway
+type: application
+version: 1.2612.0
+keywords:
+- istio
+maintainers:
+- name: Yang, Hsun
+  email: hsun.yang@rakuten.com

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: gcp-prometheus
+description: A Helm chart for Google Cloud Platform Prometheus integration
+type: application
+version: 1.2612.0
+appVersion: "v0.19.0-gke.2"
+keywords:
+- prometheus
+- gcp
+- monitoring
+- google-cloud
+maintainers:
+- name: Yang, Hsun
+  email: hsun.yang@rakuten.com
