@@ -1,0 +1,57 @@
+apiVersion: v1
+entries:
+  asm-ingressgateway:
+  - apiVersion: v2
+    created: "2026-12-04T05:14:54.646661883Z"
+    description: ASM Ingress Gateway
+    digest: 92c63220ee79c49396cd4ea494083a43c5a1208bee0d9123dca6e2c5b146b0bc
+    keywords:
+    - istio
+    maintainers:
+    - email: hsun.yang@rakuten.com
+      name: Yang, Hsun
+    name: asm-ingressgateway
+    type: application
+    urls:
+    - https://github.com/aeg-iac/helm/releases/download/asm-ingressgateway-1.2612.0/asm-ingressgateway-1.2612.0.tgz
+    version: 1.2612.0
+  gcp-prometheus:
+  - apiVersion: v2
+    appVersion: v0.19.0-gke.2
+    created: "2026-12-04T05:14:54.980593114Z"
+    description: A Helm chart for Google Cloud Platform Prometheus integration
+    digest: 968d35e42ada295b3380ee96c7e7f1835f981639b10fa9601b601003b6b98c2d
+    keywords:
+    - prometheus
+    - gcp
+    - monitoring
+    - google-cloud
+    maintainers:
+    - email: hsun.yang@rakuten.com
+      name: Yang, Hsun
+    name: gcp-prometheus
+    type: application
+    urls:
+    - https://github.com/aeg-iac/helm/releases/download/gcp-prometheus-1.2612.0/gcp-prometheus-1.2612.0.tgz
+    version: 1.2612.0
+  hpa-scaling-cronjob:
+  - apiVersion: v2
+    appVersion: 1.2608.1
+    created: "2026-12-04T05:14:55.440712426Z"
+    description: Scales a HorizontalPodAutoscaler's minReplicas/maxReplicas on a time-of-day
+      schedule
+    digest: 6a004027f7baae64d16a1d031852e1db64fadfd5f170924aab348af36ae48ba0
+    keywords:
+    - hpa
+    - autoscaling
+    - cronjob
+    - scheduled-scaling
+    maintainers:
+    - email: hsun.yang@rakuten.com
+      name: Yang, Hsun
+    name: hpa-scaling-cronjob
+    type: application
+    urls:
+    - https://github.com/aeg-iac/helm/releases/download/hpa-scaling-cronjob-1.2612.0/hpa-scaling-cronjob-1.2612.0.tgz
+    version: 1.2612.0
+generated: "2026-12-04T05:14:55.440717216Z"
