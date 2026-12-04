@@ -1,0 +1,63 @@
+# Exercises every optional value, plus a wildcard schedule and a non-UTC zone.
+hpaName: ci-test-hpa
+cronSchedule: "*/15 * * * *"
+timeZone: Asia/Tokyo
+
+scalingParameters:
+- time: "00:00"
+  minReplicas: 1
+  maxReplicas: 3
+- time: "09:30"
+  minReplicas: 4
+  maxReplicas: 10
+- time: "22:00"
+  minReplicas: 1
+  maxReplicas: 3
+
+successfulJobsHistoryLimit: 1
+failedJobsHistoryLimit: 1
+backoffLimit: 0
+startingDeadlineSeconds: 60
+ttlSecondsAfterFinished: 600
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+createServiceAccount: true
+
+podAnnotations:
+  annotation1: value1
+podLabels:
+  label1: value1
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+          - amd64
+
+tolerations:
+- key: dedicated
+  operator: Equal
+  value: ci
+  effect: NoSchedule
+
+nodeSelector:
+  nodegroup: ci
+
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: DoNotSchedule
+  labelSelector:
+    matchLabels:
+      app: ci-test-hpa-scaling-cronjob

@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Helm Values Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hpaName",
+    "cronSchedule",
+    "scalingParameters",
+    "successfulJobsHistoryLimit",
+    "failedJobsHistoryLimit",
+    "backoffLimit",
+    "startingDeadlineSeconds",
+    "imageKubectl",
+    "imagePython",
+    "resources"
+  ],
+  "properties": {
+    "hpaName": {
+      "description": "Name of the HorizontalPodAutoscaler to patch. Must exist in the release namespace. Enforced at render time, so it may be left empty only when a parent chart overrides the hpa-scaling-cronjob.hpaName helper.",
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+    },
+    "cronSchedule": {
+      "description": "CronJob schedule controlling how often the HPA is reconciled against scalingParameters. Interpreted in timeZone, or UTC when unset.",
+      "type": "string",
+      "minLength": 1
+    },
+    "timeZone": {
+      "description": "IANA time zone name (e.g. Asia/Tokyo) for both cronSchedule and scalingParameters. Empty string means UTC.",
+      "type": "string"
+    },
+    "scalingParameters": {
+      "description": "Time-of-day breakpoints applied to the HPA, in timeZone (UTC by default). Must be ordered ascending by time with no duplicates; enforced at render time. Times before the first breakpoint use the last entry, so the schedule wraps across midnight.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["time", "minReplicas", "maxReplicas"],
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "description": "Time of day (HH:MM, 24-hour) from which this entry applies.",
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "minReplicas": {
+            "description": "spec.minReplicas patched onto the HPA. Must not exceed maxReplicas; enforced at render time.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxReplicas": {
+            "description": "spec.maxReplicas patched onto the HPA.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "successfulJobsHistoryLimit": {
+      "description": "Number of successful finished Jobs to retain.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "failedJobsHistoryLimit": {
+      "description": "Number of failed finished Jobs to retain.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "backoffLimit": {
+      "description": "Number of retries before a Job is marked failed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "startingDeadlineSeconds": {
+      "description": "Deadline in seconds for starting a missed schedule. Prevents concurrencyPolicy: Forbid from latching off permanently after 100 missed schedules.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "ttlSecondsAfterFinished": {
+      "description": "Delete finished Jobs after this many seconds. Null disables TTL cleanup.",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "imageKubectl": {
+      "description": "Image for the kubectl container that patches the HPA.",
+      "type": "object",
+      "required": ["repository"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": ["Always", "IfNotPresent", "Never"]
+        },
+        "tag": {
+          "description": "Image tag. Confirm tags from https://explore.ggcr.dev/?repo=registry.k8s.io%2Fkubectl",
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "description": "Optional image digest. Takes precedence over tag, pinning as repository@sha256:...",
+          "type": ["string", "null"],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "imagePython": {
+      "description": "Image for the init container that computes the HPA patch.",
+      "type": "object",
+      "required": ["repository"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": ["Always", "IfNotPresent", "Never"]
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "description": "Optional image digest. Takes precedence over tag, pinning as repository@sha256:...",
+          "type": ["string", "null"],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "resources": {
+      "description": "Resource requests and limits, applied to both the init and the kubectl container.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "integer"]
+          }
+        },
+        "requests": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "integer"]
+          }
+        }
+      }
+    },
+    "createServiceAccount": {
+      "description": "Create the ServiceAccount used by the CronJob. Disable to bind the Role to a ServiceAccount you manage elsewhere; see README for the naming override.",
+      "type": "boolean"
+    },
+    "imagePullSecrets": {
+      "description": "Image pull secrets referenced by the CronJob pod.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "podAnnotations": {
+      "description": "Additional annotations for the CronJob pod. See https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "podLabels": {
+      "description": "Additional labels for the CronJob pod. See https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "affinity": {
+      "description": "Affinity rules for the CronJob pod.",
+      "type": "object"
+    },
+    "tolerations": {
+      "description": "Tolerations for the CronJob pod.",
+      "type": "array"
+    },
+    "nodeSelector": {
+      "description": "Node selector labels for the CronJob pod.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "topologySpreadConstraints": {
+      "description": "Topology spread constraints for the CronJob pod.",
+      "type": "array"
+    },
+    "global": {
+      "description": "Reserved by Helm for values shared across parent and subcharts.",
+      "type": ["object", "null"]
+    }
+  }
+}

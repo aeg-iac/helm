@@ -1,0 +1,79 @@
+
+# Name of the HorizontalPodAutoscaler to patch. Required.
+# Must already exist in the release namespace.
+hpaName: ""
+
+# How often the HPA is reconciled against scalingParameters.
+cronSchedule: "0/15 * * * *"
+
+# IANA time zone for both cronSchedule and scalingParameters times.
+# Empty means UTC.
+timeZone: ""
+
+# Time-of-day breakpoints applied to the HPA, in timeZone (UTC by default).
+# Must be ordered ascending by time; rendering fails otherwise. Each entry
+# applies from its time until the next one. Times before the first entry use
+# the last entry, so the schedule wraps across midnight.
+scalingParameters:
+- time: "00:00"
+  minReplicas: 2
+  maxReplicas: 5
+- time: "08:00"
+  minReplicas: 4
+  maxReplicas: 10
+- time: "18:00"
+  minReplicas: 2
+  maxReplicas: 5
+
+successfulJobsHistoryLimit: 2
+failedJobsHistoryLimit: 3
+backoffLimit: 2
+# Deadline for starting a missed schedule. Keeps concurrencyPolicy: Forbid from
+# latching off permanently after 100 missed schedules.
+startingDeadlineSeconds: 120
+# Delete finished Jobs after this many seconds. Empty disables TTL cleanup.
+ttlSecondsAfterFinished: 3600
+
+imageKubectl:
+  repository: registry.k8s.io/kubectl
+  pullPolicy: IfNotPresent
+  # Confirm tags from https://explore.ggcr.dev/?repo=registry.k8s.io%2Fkubectl
+  tag: v1.32.13
+  # Optional digest (sha256:...). Takes precedence over tag when set.
+  digest: null
+
+imagePython:
+  repository: mirror.gcr.io/library/python
+  pullPolicy: IfNotPresent
+  tag: 3.13-slim
+  # Optional digest (sha256:...). Takes precedence over tag when set.
+  digest: null
+
+# Applied to both the init and the kubectl container.
+resources:
+  limits:
+    cpu: 50m
+    memory: 128Mi
+  requests:
+    cpu: 5m
+    memory: 128Mi
+
+createServiceAccount: true
+
+imagePullSecrets: []
+
+# # This is for setting Kubernetes Annotations to a Pod.
+# # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# # This is for setting Kubernetes Labels to a Pod.
+# # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+# Pod affinity
+affinity: {}
+# Pod tolerations
+tolerations: []
+# Node selector for the pod
+nodeSelector: {}
+# Pod topology spread constraints
+topologySpreadConstraints: []

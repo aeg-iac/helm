@@ -1,0 +1,19 @@
+{{- if .Values.healthcheckHostname }}
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ .Release.Name }}-healthcheck
+spec:
+  gateways:
+  - {{ .Release.Name }}
+  hosts:
+  - {{ .Values.healthcheckHostname }}
+  http:
+  - match:
+    - uri:
+        exact: /healthz
+    directResponse:
+      status: 200
+      body:
+        string: "OK"
+{{- end }}

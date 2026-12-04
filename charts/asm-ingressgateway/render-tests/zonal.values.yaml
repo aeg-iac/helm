@@ -1,0 +1,34 @@
+clusterName: my-gke-cluster
+zonal:
+  enabled: true
+  hpa:
+    minReplicas: 1
+    maxReplicas: 3
+  affinity:
+    asia-northeast1-a:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: topology.kubernetes.io/zone
+                  operator: In
+                  values:
+                    - asia-northeast1-a
+    asia-northeast1-b:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: topology.kubernetes.io/zone
+                  operator: In
+                  values:
+                    - asia-northeast1-a
+    asia-northeast1-c:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: topology.kubernetes.io/zone
+                  operator: In
+                  values:
+                    - asia-northeast1-a

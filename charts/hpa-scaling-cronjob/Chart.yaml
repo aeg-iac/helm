@@ -1,0 +1,14 @@
+apiVersion: v2
+name: hpa-scaling-cronjob
+description: Scales a HorizontalPodAutoscaler's minReplicas/maxReplicas on a time-of-day schedule
+type: application
+version: 1.2608.1
+appVersion: "1.2608.1"
+keywords:
+- hpa
+- autoscaling
+- cronjob
+- scheduled-scaling
+maintainers:
+- name: Yang, Hsun
+  email: hsun.yang@rakuten.com

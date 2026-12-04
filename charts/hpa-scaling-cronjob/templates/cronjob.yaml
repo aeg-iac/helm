@@ -1,0 +1,114 @@
+{{- include "hpa-scaling-cronjob.validateScalingParameters" . }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "hpa-scaling-cronjob.resourceName" . }}
+  labels:
+    {{- include "hpa-scaling-cronjob.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.cronSchedule | quote }}
+  {{- with .Values.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .Values.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ .Values.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.backoffLimit }}
+      {{- with .Values.ttlSecondsAfterFinished }}
+      ttlSecondsAfterFinished: {{ . }}
+      {{- end }}
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+            {{- with .Values.podAnnotations }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          labels:
+            {{- include "hpa-scaling-cronjob.podLabels" . | nindent 12 }}
+        spec:
+          serviceAccountName: {{ include "hpa-scaling-cronjob.serviceAccountName" . }}
+          automountServiceAccountToken: true
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 65533
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          initContainers:
+            - name: init-hpa-scaling
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsGroup: 65533
+                runAsUser: 65534
+              image: {{ include "hpa-scaling-cronjob.image" .Values.imagePython | quote }}
+              imagePullPolicy: {{ .Values.imagePython.pullPolicy }}
+              command:
+              - python3
+              - -c
+              args:
+              - |
+{{ include "hpa-scaling-cronjob.script" . | indent 16 }}
+              volumeMounts:
+                - name: output
+                  mountPath: /output
+          containers:
+            - name: hpa-scaling
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsGroup: 65533
+                runAsUser: 65534
+              image: {{ include "hpa-scaling-cronjob.image" .Values.imageKubectl | quote }}
+              imagePullPolicy: {{ .Values.imageKubectl.pullPolicy }}
+              command:
+              - kubectl
+              - patch
+              - hpa
+              - {{ include "hpa-scaling-cronjob.hpaName" . | quote }}
+              - --patch-file
+              - /output/patch.json
+              volumeMounts:
+                - name: output
+                  mountPath: /output
+                  readOnly: true
+          restartPolicy: OnFailure
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumes:
+            # Hands the computed patch from the init container to kubectl.
+            - name: output
+              emptyDir: {}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.topologySpreadConstraints }}
+          topologySpreadConstraints:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
